@@ -159,6 +159,55 @@ def feature_b_best_hour():
         print(f"  {hour:02d}:00  about {demand[hour]} rentals")
 
 
+# ---------- Feature C: ride score ----------
+
+def score_label(score):
+    """Turn a 0-100 score into a short message."""
+    if score >= 70:
+        return "Great time to ride!"
+    if score >= 40:
+        return "OK to ride."
+    if score >= 15:
+        return "Not a great time to ride."
+    return "Skip it if you can."
+
+
+def feature_c_ride_score():
+    """Feature C: compare the predicted demand with a typical hour and give a 0-100 score."""
+    print("\n--- Ride score ---")
+    date = ask_date()
+    hour = int(ask_number("Hour of day, 0-23 (14 = 2 PM)", 0, 23))
+    holiday = ask_yes_no("Is it a public holiday?")
+    temp = ask_number("Temperature in C", -25, 45)
+    humidity, wind, rain, snow = ask_weather_extras()
+
+    row = make_row(date, hour, temp, humidity, wind, rain, snow, holiday)
+    demand = predict_many([row])[0]
+
+    # Score = how many percent of normal hours have LOWER demand than this prediction
+    levels = BUNDLE["demand_percentiles"]
+    score = sum(1 for level in levels if level <= demand) - 1
+    score = max(0, min(100, score))
+
+    print(f"\nPredicted rentals: about {demand} bikes")
+    print(f"Ride score: {score} / 100  ->  {score_label(score)}")
+
+    # Simple tips based on the weather the user typed
+    tips = []
+    if rain > 0:
+        tips.append("It is raining: bring a raincoat and ride slowly.")
+    if snow > 0:
+        tips.append("Snow or ice: roads are slippery, consider the subway.")
+    if temp <= 0:
+        tips.append("Freezing: wear gloves and a warm layer.")
+    if temp >= 30:
+        tips.append("Hot: bring water and avoid long rides.")
+    if wind >= 6:
+        tips.append("Strong wind: expect a harder ride.")
+    for tip in tips:
+        print("Tip:", tip)
+
+
 # ---------- Main menu ----------
 
 def main():
@@ -169,17 +218,20 @@ def main():
     while True:
         print("\n1. Predict bike demand")
         print("2. Find the best hour to ride")
+        print("3. Ride score")
         print("0. Quit")
         choice = input("Choose a number: ").strip()
         if choice == "1":
             feature_a_predict()
         elif choice == "2":
             feature_b_best_hour()
+        elif choice == "3":
+            feature_c_ride_score()
         elif choice == "0":
             print("Bye!")
             break
         else:
-            print("Please type 0, 1 or 2.")
+            print("Please type 0, 1, 2 or 3.")
 
 
 if __name__ == "__main__":
