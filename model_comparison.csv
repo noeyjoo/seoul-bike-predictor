@@ -1,0 +1,8 @@
+model,stage,cv_r2,test_r2,test_rmse,test_mae
+Linear Regression,default,0.5091,0.5248,431.9307,328.387
+Ridge,default,0.5091,0.5248,431.9278,328.3817
+KNN,default,0.7918,0.8153,269.2668,176.1994
+Random Forest,default,0.9267,0.9161,181.5236,96.7438
+Gradient Boosting,default,0.8674,0.8622,232.5746,151.725
+Random Forest,tuned,0.9271,0.9153,182.3425,96.8122
+Gradient Boosting,tuned,0.9334,0.9213,175.7367,98.7856
