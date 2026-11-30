@@ -122,6 +122,43 @@ def feature_a_predict():
     print(f"(The model is typically off by about {BUNDLE['test_rmse']:.0f} bikes.)")
 
 
+# ---------- Feature B: best hour to ride ----------
+
+def feature_b_best_hour():
+    """Feature B: predict all 24 hours of a day and show the busiest and quietest hours."""
+    print("\n--- Best hour to ride ---")
+    date = ask_date()
+    holiday = ask_yes_no("Is it a public holiday?")
+    t_min = ask_number("Lowest temperature of the day in C", -25, 45)
+    t_max = ask_number("Highest temperature of the day in C", t_min, 45)
+    humidity, wind, rain, snow = ask_weather_extras()
+
+    # Make a smooth temperature curve: coldest at 3 AM, warmest at 3 PM
+    middle = (t_min + t_max) / 2
+    swing = (t_max - t_min) / 2
+    rows = []
+    for hour in range(24):
+        temp = middle + swing * math.cos(2 * math.pi * (hour - 15) / 24)
+        rows.append(make_row(date, hour, temp, humidity, wind, rain, snow, holiday))
+    demand = predict_many(rows)
+
+    print(f"\nPredicted rentals for every hour on {date}:")
+    biggest = max(max(demand), 1)
+    for hour in range(24):
+        bar = "#" * int(demand[hour] / biggest * 30)
+        print(f"  {hour:02d}:00  {demand[hour]:5d}  {bar}")
+
+    # Only look at hours when people actually ride (6 AM to 10 PM)
+    daytime = list(range(6, 23))
+    by_demand = sorted(daytime, key=lambda h: demand[h])
+    print("\nBusiest hours (bikes may run out at stations):")
+    for hour in reversed(by_demand[-3:]):
+        print(f"  {hour:02d}:00  about {demand[hour]} rentals")
+    print("Quietest daytime hours (easiest to find a bike):")
+    for hour in by_demand[:3]:
+        print(f"  {hour:02d}:00  about {demand[hour]} rentals")
+
+
 # ---------- Main menu ----------
 
 def main():
@@ -131,15 +168,18 @@ def main():
     print("=" * 40)
     while True:
         print("\n1. Predict bike demand")
+        print("2. Find the best hour to ride")
         print("0. Quit")
         choice = input("Choose a number: ").strip()
         if choice == "1":
             feature_a_predict()
+        elif choice == "2":
+            feature_b_best_hour()
         elif choice == "0":
             print("Bye!")
             break
         else:
-            print("Please type 0 or 1.")
+            print("Please type 0, 1 or 2.")
 
 
 if __name__ == "__main__":
